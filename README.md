@@ -8,11 +8,6 @@
 
 ```                                  
                                   
-
-                   
-                    
-                                  
-                                 
-                      
-                      
-fuzzing on graphql
+        
+fuzzing on graphql until you find CVE 
+fast as possible
