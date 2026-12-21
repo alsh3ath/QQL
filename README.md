@@ -1,0 +1,2 @@
+# QQL
+fuzzing on graphql
