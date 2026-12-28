@@ -34,6 +34,8 @@ def FALSE_ALARM(url):
     base_len = len(fake.text)
     return base_code,base_len
 
+
+
 @click.command()
 @click.option('-u', '--url', prompt='The URL', help='The URL you want use it')
 @click.option('-f', '--fnd', is_flag=True, help='Only show found directories')
@@ -42,14 +44,17 @@ def main(url, fnd):
     base_code, base_len = FALSE_ALARM(url)
 
     for i in paths:
-        response = requests.get(url + "/" + i, allow_redirects=False)
+        endpoint = url + "/" + i
+        response = requests.get(endpoint, allow_redirects=False)
         false = (response.status_code == base_code and len(response.text) == base_len)
-        if false or response.status_code != 200:
+        if false:
             if not fnd:
-                print(url + "/" + i + " is not found")
+                print(endpoint + " is not found")
         else:
-            print(url + "/" + i + " is found  ---------------------!!")
-        time.sleep(0.5)
+            print(endpoint + " is found  ---------------------!!")
+            r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
+            print(r.status_code, r.text[:200])
+        time.sleep(0.01)
 
 if __name__== "__main__":
     main()
