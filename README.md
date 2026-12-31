@@ -11,7 +11,7 @@ cd qql
 
 ## Run QQL tool
 ```
-python3 qql.py <URL>
+python3 qql.py -u <URL>
 ```
 
 If you see the sword it mean URL is run correctly
