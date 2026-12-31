@@ -55,7 +55,7 @@ def main(url, find, list):
         endpoint = url + "/" + i
         response = requests.get(endpoint, allow_redirects=False)
         false = (response.status_code == base_code and len(response.text) == base_len)
-        if false or response.status_code == 404:    #fix it, could be not 200
+        if false or response.status_code == 404:
             if not find:
                 print(endpoint + "         [[ is not found")
 
