@@ -8,6 +8,8 @@ import click
 
 WORDLIST = Path(__file__).parent / "wordlists" / "graphql.txt"
 paths = WORDLIST.read_text().split()
+WORDLIST = Path(__file__).parent / "wordlists" / "graphql_large.txt"
+paths_l = WORDLIST.read_text().split()
 
 
 def CHECK_URL(url):
@@ -38,23 +40,29 @@ def FALSE_ALARM(url):
 
 @click.command()
 @click.option('-u', '--url', prompt='The URL', help='The URL you want use it')
-@click.option('-f', '--fnd', is_flag=True, help='Only show found directories')
+@click.option('-f', '--find', is_flag=True, help='Only show found directories')
+@click.option('-l', '--list', is_flag=True, help='Give you larger wordlist, contain +1000')
 def main(url, fnd):
     url = CHECK_URL(url)
     base_code, base_len = FALSE_ALARM(url)
 
-    for i in paths:
-        endpoint = url + "/" + i
-        response = requests.get(endpoint, allow_redirects=False)
-        false = (response.status_code == base_code and len(response.text) == base_len)
-        if false:
-            if not fnd:
-                print(endpoint + " is not found")
-        else:
-            print(endpoint + " is found  ---------------------!!")
-            r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
-            print(r.status_code, r.text[:200])
-        time.sleep(0.01)
+    if l:
+        wordlist = paths_l
+    else: 
+        wordlist = paths
+
+    for i in wordlist:
+         endpoint = url + "/" + i
+         response = requests.get(endpoint, allow_redirects=False)
+         false = (response.status_code == base_code and len(response.text) == base_len)
+         if false:
+             if not find:
+                  print(endpoint + " is not found")
+            else:
+                print(endpoint + " is found  ---------------------!!")
+                r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
+                print(r.status_code, r.text[:200])
+         time.sleep(0.01)
 
 if __name__== "__main__":
     main()
