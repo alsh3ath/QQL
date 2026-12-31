@@ -42,27 +42,29 @@ def FALSE_ALARM(url):
 @click.option('-u', '--url', prompt='The URL', help='The URL you want use it')
 @click.option('-f', '--find', is_flag=True, help='Only show found directories')
 @click.option('-l', '--list', is_flag=True, help='Give you larger wordlist, contain +1000')
-def main(url, fnd):
+def main(url, find, list):
     url = CHECK_URL(url)
     base_code, base_len = FALSE_ALARM(url)
 
-    if l:
+    if list:
         wordlist = paths_l
     else: 
         wordlist = paths
 
     for i in wordlist:
-         endpoint = url + "/" + i
-         response = requests.get(endpoint, allow_redirects=False)
-         false = (response.status_code == base_code and len(response.text) == base_len)
-         if false:
-             if not find:
-                  print(endpoint + " is not found")
-            else:
-                print(endpoint + " is found  ---------------------!!")
-                r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
-                print(r.status_code, r.text[:200])
-         time.sleep(0.01)
+        endpoint = url + "/" + i
+        response = requests.get(endpoint, allow_redirects=False)
+        false = (response.status_code == base_code and len(response.text) == base_len)
+        if false or response.status_code != 200:    #fix it, could be not 200
+            if not find:
+                print(endpoint + " is not found")
+
+        else:
+            print(endpoint + " is found  ---------------------!!")
+            r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
+            print(r.status_code, r.text[:200])   
+
+        time.sleep(0.01)
 
 if __name__== "__main__":
     main()
