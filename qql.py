@@ -55,12 +55,12 @@ def main(url, find, list):
         endpoint = url + "/" + i
         response = requests.get(endpoint, allow_redirects=False)
         false = (response.status_code == base_code and len(response.text) == base_len)
-        if false or response.status_code != 200:    #fix it, could be not 200
+        if false or response.status_code == 404:    #fix it, could be not 200
             if not find:
-                print(endpoint + " is not found")
+                print(endpoint + "         [[ is not found")
 
         else:
-            print(endpoint + " is found  ---------------------!!")
+            print(endpoint + " is found  !!-------------------------!!")
             r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
             print(r.status_code, r.text[:200])   
 
