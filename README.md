@@ -26,7 +26,7 @@ Options:
 ```
 
 
-If you see the sword it mean URL is run correctly
+If you see the sword it mean URL is run correctly and it is reachable
 
                                                                           .,.   
                                                                       ':oko'    
