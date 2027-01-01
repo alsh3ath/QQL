@@ -30,7 +30,6 @@ def CHECK_URL(url):
     try:
         response = requests.get(url)
         if response.status_code == 200:
-            print(url + " is correct and reachable URL")
             print(BANNER)
             return url
         else:
