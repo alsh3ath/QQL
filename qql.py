@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 import time
 import click
+import subprocess
 
 
 WORDLIST = Path(__file__).parent / "wordlists" / "graphql.txt"
@@ -35,6 +36,29 @@ def FALSE_ALARM(url):
     base_code = fake.status_code
     base_len = len(fake.text)
     return base_code,base_len
+    
+
+def GET_ENGINE(endpoint):    
+    try:
+        r = requests.post(endpoint, json={"query": "query { __schema { __typename } }"}, timeout=5)
+    except requests.exceptions.RequestException:
+        return None, None
+
+    text = r.text.lower()
+    if "hasura" in text:
+        return "Hasura", None       # currently None is instead of Version number
+    if "apollo" in text or ("extensions" in text and "code" in text):
+        return "Apollo", None
+    if "graphene" in text:
+        return "Graphene", None
+    return "Unknown", None
+
+
+
+def search_searchsploit(engine, version):
+    query = engine if not version else f"{engine} {version}"
+    result = subprocess.run(["searchsploit", query], capture_output=True, text=True)
+    print(result.stdout)
 
 
 
@@ -42,16 +66,19 @@ def FALSE_ALARM(url):
 @click.option('-u', '--url', prompt='The URL', help='The URL you want use it')
 @click.option('-f', '--find', is_flag=True, help='Only show found directories')
 @click.option('-l', '--list', is_flag=True, help='Give you larger wordlist, contain +1000')
-def main(url, find, list):
+@click.option('-w', '--wordlist', type=click.Path(exists=True), help='Path to your own wordlist file')
+def main(url, find, list, wordlist):
     url = CHECK_URL(url)
     base_code, base_len = FALSE_ALARM(url)
 
-    if list:
-        wordlist = paths_l
-    else: 
-        wordlist = paths
+    if wordlist:
+        wordlist_paths = Path(wordlist).read_text().split()
+    elif list:
+        wordlist_paths = paths_l
+    else:
+        wordlist_paths = paths
 
-    for i in wordlist:
+    for i in wordlist_paths:
         endpoint = url + "/" + i
         response = requests.get(endpoint, allow_redirects=False)
         false = (response.status_code == base_code and len(response.text) == base_len)
@@ -61,10 +88,13 @@ def main(url, find, list):
 
         else:
             print(endpoint + " is found  !!-------------------------!!")
-            r = requests.post(endpoint, json={"query":"{__typename}"}, timeout=5)
-            print(r.status_code, r.text[:200])   
+            engine, version = GET_ENGINE(endpoint)
+            print(f"Engine: {engine}, Version: {version}")
+            if engine != "Unknown":
+                search_searchsploit(engine, version)
 
         time.sleep(0.01)
+
 
 if __name__== "__main__":
     main()
