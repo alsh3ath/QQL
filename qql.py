@@ -12,12 +12,26 @@ paths = WORDLIST.read_text().split()
 WORDLIST = Path(__file__).parent / "wordlists" / "graphql_large.txt"
 paths_l = WORDLIST.read_text().split()
 
+BANNER = r"""
+                                                                  ':oko'
+                                                             .,cdOko,
+           .           reachable URL                     .;lx00d:.
+          .k                                       .';cx0Kxl;.
+    .....':k.                         ....',:cloxO00xo:,.
+ c0NMMMMWNXXXKOkxxkOkkxdxxdxxxkkxkkO0XXK0Okkdoc;,..
+,MW'.....'dO.......'''.'''''''''.......
+ ;'       :o
+          .
+"""
+
+
 
 def CHECK_URL(url):
     try:
         response = requests.get(url)
         if response.status_code == 200:
             print(url + " is correct and reachable URL")
+            print(BANNER)
             return url
         else:
             print(url + "Your URL is not give 200 OK")
